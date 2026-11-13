@@ -87,6 +87,7 @@
       <button class="on" data-tab="prendas">👕 Prendas</button>
       <button data-tab="mayoristas">📦 Mayoristas</button>
       <button data-tab="lineas">🏷️ Líneas y precios</button>
+      <button data-tab="accesos">🔐 Accesos</button>
     </div>
 
     <div class="panel" data-panel="prendas">
@@ -103,6 +104,16 @@
       <h2 style="font-family:var(--display);text-transform:uppercase;margin:0 0 6px">Contactos mayoristas</h2>
       <p style="color:var(--muted);margin:0 0 16px">Personas que llenaron el formulario "Pide tu precio mayorista".</p>
       <div style="overflow:auto"><table class="leads"><thead><tr><th>Fecha</th><th>Nombre</th><th>WhatsApp</th><th>Ciudad</th><th>Cómo vende</th><th>Cantidad</th><th>Mensaje</th><th></th></tr></thead><tbody id="leads"></tbody></table></div>
+    </div>
+
+    <div class="panel" data-panel="accesos" hidden>
+      <h2 style="font-family:var(--display);text-transform:uppercase;margin:0 0 6px">Correos con acceso</h2>
+      <p style="color:var(--muted);margin:0 0 16px">Solo estos correos pueden pedir el enlace de entrada y hacer cambios. La base de datos lo verifica en cada acción, aunque alguien conozca la dirección del panel. La sesión se cierra sola tras 30 minutos sin uso.</p>
+      <div class="alist" id="alist2"></div>
+      <form id="adminForm" class="two" style="margin-top:18px;align-items:end;grid-template-columns:1fr auto">
+        <div class="field"><label for="nuevoAdmin">Dar acceso a otro correo</label><input id="nuevoAdmin" type="email" placeholder="correo@gmail.com" required></div>
+        <button class="btn">Dar acceso</button>
+      </form>
     </div>
 
     <div class="panel" data-panel="lineas" hidden>

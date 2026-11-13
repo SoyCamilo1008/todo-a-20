@@ -151,9 +151,34 @@
       ls.set("todoa20_demo_sesion", s);
       return s;
     },
-    // Enlace de acceso al correo (sin contraseña)
+    // ¿Este correo está en la lista de administradores permitidos?
+    async puedeEntrar(email) {
+      if (!sb) return true;
+      const { data, error } = await sb.rpc("puede_entrar", { correo: email });
+      if (error) throw error;
+      return data === true;
+    },
+    async admins() {
+      if (!sb) return ls.get("todoa20_demo_admins", [{ email: "demo@gmail.com", agregado_en: new Date().toISOString() }]);
+      const { data, error } = await sb.from("admins").select("*").order("agregado_en");
+      if (error) throw error;
+      return data;
+    },
+    async agregarAdmin(email) {
+      email = email.trim().toLowerCase();
+      if (!sb) { const a = await this.admins(); a.push({ email, agregado_en: new Date().toISOString() }); ls.set("todoa20_demo_admins", a); return; }
+      const { error } = await sb.from("admins").insert({ email });
+      if (error) throw error;
+    },
+    async quitarAdmin(email) {
+      if (!sb) { ls.set("todoa20_demo_admins", (await this.admins()).filter((x) => x.email !== email)); return; }
+      const { error } = await sb.from("admins").delete().eq("email", email);
+      if (error) throw error;
+    },
+    // Enlace de acceso al correo (sin contraseña) — solo a correos autorizados
     async enlaceCorreo(email) {
       if (sb) {
+        if (!(await this.puedeEntrar(email))) { const e = new Error("NO_AUTORIZADO"); e.code = "NO_AUTORIZADO"; throw e; }
         const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
         if (error) throw error;
         return null;

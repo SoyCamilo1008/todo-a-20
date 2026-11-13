@@ -31,9 +31,23 @@
       const s = await S.enlaceCorreo(email);
       if (s) return start();
       $("#loginOk").textContent = `Te enviamos un enlace a ${email}. Ábrelo desde este mismo dispositivo para entrar.`; $("#loginOk").hidden = false;
-    } catch (err) { $("#loginErr").textContent = "No se pudo enviar el enlace: " + err.message; $("#loginErr").hidden = false; }
+    } catch (err) {
+      $("#loginErr").textContent = err.code === "NO_AUTORIZADO"
+        ? "Este correo no está autorizado para entrar al administrador."
+        : /rate|seconds|limit/i.test(err.message) ? "Ya se enviaron varios enlaces. Espera unos minutos y vuelve a intentar." : "No se pudo enviar el enlace: " + err.message;
+      $("#loginErr").hidden = false;
+    }
   });
   $("#logout").onclick = async () => { await S.salir(); start(); };
+  // Cierre automático por inactividad (30 minutos)
+  const LIMITE = 30 * 60 * 1000; let ultimo = Date.now();
+  ["click", "keydown", "touchstart", "scroll"].forEach((ev) => document.addEventListener(ev, () => (ultimo = Date.now()), { passive: true }));
+  setInterval(async () => {
+    if (!$("#appView").hidden && Date.now() - ultimo > LIMITE) {
+      await S.salir(); await start();
+      $("#loginErr").textContent = "Tu sesión se cerró por inactividad. Vuelve a pedir tu enlace."; $("#loginErr").hidden = false;
+    }
+  }, 60000);
   let iniciado = false;
   S.onAuth(() => { if (iniciado) start(); });
 
@@ -42,6 +56,7 @@
     document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("on", x === b));
     document.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
     if (b.dataset.tab === "mayoristas") cargarLeads();
+    if (b.dataset.tab === "accesos") cargarAdmins();
   }));
 
   async function cargar() {
@@ -180,6 +195,32 @@
   $("#leads").addEventListener("click", async (e) => {
     const id = e.target.dataset.dl; if (!id || !confirm("¿Borrar este contacto?")) return;
     try { await S.borrarMayorista(id); cargarLeads(); } catch (err) { toast("Error: " + err.message); }
+  });
+
+  // ---------- accesos (correos permitidos) ----------
+  async function cargarAdmins() {
+    let lista = [];
+    try { lista = await S.admins(); } catch (err) { toast("Error: " + err.message); }
+    const yo = ($("#who").textContent || "").toLowerCase();
+    $("#alist2").innerHTML = lista.map((x) => `<div class="arow" style="grid-template-columns:1fr auto">
+      <div><b>${S.esc(x.email)}</b>${x.email === yo ? ' <span class="tg on" style="padding:2px 8px">tú</span>' : ""}
+        <div class="meta">Agregado ${new Date(x.agregado_en).toLocaleDateString("es-CO")}${x.agregado_por ? " por " + S.esc(x.agregado_por) : ""}</div></div>
+      <div class="acts">${lista.length > 1 ? `<button class="tg danger" data-qa="${S.esc(x.email)}">Quitar acceso</button>` : '<span class="meta">Único administrador</span>'}</div></div>`).join("");
+  }
+  $("#alist2").addEventListener("click", async (e) => {
+    const em = e.target.dataset.qa; if (!em) return;
+    const yo = ($("#who").textContent || "").toLowerCase();
+    if (!confirm(em === yo ? "¿Quitarte TU propio acceso? Se cerrará tu sesión." : `¿Quitarle el acceso a ${em}?`)) return;
+    try { await S.quitarAdmin(em); toast("Acceso quitado"); if (em === yo) { await S.salir(); return start(); } cargarAdmins(); }
+    catch (err) { toast("No se pudo: " + err.message); }
+  });
+  $("#adminForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const em = $("#nuevoAdmin").value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast("Escribe un correo válido");
+    if (!confirm(`¿Dar acceso de administrador a ${em}? Podrá agregar, editar y borrar prendas.`)) return;
+    try { await S.agregarAdmin(em); e.target.reset(); toast("Acceso agregado ✓"); cargarAdmins(); }
+    catch (err) { toast(/duplicate/i.test(err.message) ? "Ese correo ya tiene acceso" : "No se pudo: " + err.message); }
   });
 
   // ---------- líneas ----------
