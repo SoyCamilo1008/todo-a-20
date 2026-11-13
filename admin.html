@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administrador · Todo a 20</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  body{background:#efefef}
+  .login{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .login form{background:#fff;border-radius:24px;padding:34px;width:min(400px,100%);display:grid;gap:14px;box-shadow:var(--shadow)}
+  .login h1{font-family:var(--display);text-transform:uppercase;margin:6px 0 0;font-size:26px}
+  .err{background:#ececec;color:#111;border-left:4px solid #111;border-radius:10px;padding:10px 12px;font-size:14px}
+  .demo{background:#e8e8e8;border-bottom:1px solid #d0d0d0;font-size:13px;padding:8px 20px;text-align:center}
+  .bar{background:var(--ink);color:#fff}
+  .bar .wrap{display:flex;align-items:center;gap:16px;height:64px}
+  .bar .logo b{color:#fff}
+  .bar .who{margin-left:auto;font-size:13px;opacity:.8}
+  .bar button{background:#2a2a2a;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:600}
+  .tabs{display:flex;gap:8px;margin:24px 0 18px;flex-wrap:wrap}
+  .tabs button{border:0;background:#fff;border-radius:999px;padding:10px 18px;font-weight:700}
+  .tabs button.on{background:var(--ink);color:#fff}
+  .panel{background:#fff;border-radius:22px;padding:22px}
+  .ptools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .ptools .search{background:#f6f5f1;border-color:transparent}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .stat{background:#f6f5f1;border-radius:14px;padding:10px 16px;font-size:13px}
+  .stat b{display:block;font-size:22px;font-family:var(--display)}
+  .alist{display:grid;gap:8px}
+  .arow{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:16px}
+  .arow img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line)}
+  .arow.off{opacity:.5}
+  .arow .meta{font-size:12.5px;color:var(--muted)}
+  .arow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tg{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700}
+  .tg.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tg.pink.on{background:#555;border-color:#555}
+  .tg.danger{color:#b91c1c}
+  .editor{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:70;padding:16px}
+  .editor.on{display:grid}
+  .editor form{background:#fff;border-radius:24px;width:min(820px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:320px 1fr;gap:22px;padding:24px}
+  .drop{border:2px dashed var(--line);border-radius:18px;aspect-ratio:1;display:grid;place-items:center;text-align:center;color:var(--muted);cursor:pointer;overflow:hidden;background:#fafafa;position:relative}
+  .drop img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .chk{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600}
+  .formcol{display:grid;gap:12px;align-content:start}
+  .formcol h2{font-family:var(--display);text-transform:uppercase;margin:0;font-size:24px}
+  table.leads{width:100%;border-collapse:collapse;font-size:14px}
+  table.leads th,table.leads td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.leads th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  @media (max-width:760px){ .editor form{grid-template-columns:1fr} .arow{grid-template-columns:56px 1fr} .arow .acts{grid-column:1/-1;justify-content:flex-start} table.leads{font-size:13px} .bar .who{display:none} }
+</style>
+</head>
+<body>
+<div id="demoBar" class="demo" hidden>⚠️ <b>Modo demo:</b> los cambios se guardan solo en este navegador. Conecta Supabase en <code>js/config.js</code> para que se vean en la página real.</div>
+
+<section class="login" id="loginView" hidden>
+  <form id="loginForm">
+    <a class="logo" href="index.html"><span class="sticker">20</span><b>Todo a 20</b></a>
+    <h1>Administrador</h1>
+    <p style="margin:0;color:var(--muted);font-size:14px">Escribe tu Gmail autorizado y te llega un enlace para entrar (sin contraseña).</p>
+    <button type="button" class="btn" id="googleBtn" style="justify-content:center;gap:10px">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>
+      Continuar con Google (Gmail)</button>
+    <div style="display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px"><span style="flex:1;height:1px;background:var(--line)"></span>o recibe un enlace<span style="flex:1;height:1px;background:var(--line)"></span></div>
+    <div class="field"><label for="email">Tu correo Gmail</label><input id="email" type="email" required autocomplete="email" placeholder="tucorreo@gmail.com"></div>
+    <div id="loginErr" class="err" hidden></div>
+    <div id="loginOk" class="ok" hidden></div>
+    <button class="btn ghost" type="submit" style="justify-content:center">Enviarme enlace de acceso</button>
+    <a href="index.html" style="font-size:13px;color:var(--muted);text-align:center">← Volver a la tienda</a>
+  </form>
+</section>
+
+<section id="appView" hidden>
+  <div class="bar"><div class="wrap">
+    <a class="logo" href="index.html" target="_blank"><span class="sticker">20</span><b>Admin</b></a>
+    <span class="who" id="who"></span>
+    <button id="logout">Salir</button>
+  </div></div>
+  <div class="wrap" style="padding-bottom:60px">
+    <div class="tabs">
+      <button class="on" data-tab="prendas">👕 Prendas</button>
+      <button data-tab="mayoristas">📦 Mayoristas</button>
+      <button data-tab="lineas">🏷️ Líneas y precios</button>
+    </div>
+
+    <div class="panel" data-panel="prendas">
+      <div class="stats" id="stats"></div>
+      <div class="ptools">
+        <button class="btn yellow" id="nueva">+ Agregar prenda</button>
+        <label class="search"><span>🔎</span><input id="aq" type="search" placeholder="Buscar prenda…"></label>
+        <select id="afil" class="chip"><option value="">Todas</option><option value="activo">Visibles</option><option value="oculto">Ocultas</option><option value="nuevo">Nuevas</option><option value="agotado">Agotadas</option></select>
+      </div>
+      <div class="alist" id="alist"></div>
+    </div>
+
+    <div class="panel" data-panel="mayoristas" hidden>
+      <h2 style="font-family:var(--display);text-transform:uppercase;margin:0 0 6px">Contactos mayoristas</h2>
+      <p style="color:var(--muted);margin:0 0 16px">Personas que llenaron el formulario "Pide tu precio mayorista".</p>
+      <div style="overflow:auto"><table class="leads"><thead><tr><th>Fecha</th><th>Nombre</th><th>WhatsApp</th><th>Ciudad</th><th>Cómo vende</th><th>Cantidad</th><th>Mensaje</th><th></th></tr></thead><tbody id="leads"></tbody></table></div>
+    </div>
+
+    <div class="panel" data-panel="lineas" hidden>
+      <h2 style="font-family:var(--display);text-transform:uppercase;margin:0 0 6px">Líneas de producto</h2>
+      <p style="color:var(--muted);margin:0 0 16px">Hoy todo es "Todo a 20". Cuando quieras vender otra línea (ej. Premium 1.1 alto gramaje) actívala aquí con su precio; en la tienda aparecerá como pestaña.</p>
+      <div class="alist" id="llist"></div>
+      <form id="lineaForm" class="two" style="margin-top:18px;align-items:end;grid-template-columns:1fr 160px auto">
+        <div class="field"><label for="lnNombre">Nueva línea</label><input id="lnNombre" placeholder="Ej: Premium 1.1" required></div>
+        <div class="field"><label for="lnPrecio">Precio base</label><input id="lnPrecio" type="number" min="0" step="1000" value="45000" required></div>
+        <button class="btn">Crear</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="editor" id="editor">
+  <form id="pform">
+    <div>
+      <label class="drop" id="drop"><span id="dropTxt">📷<br><b>Toca para subir foto</b><br><small>o arrástrala aquí</small></span><img id="prev" hidden alt=""><input type="file" id="file" accept="image/*"></label>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="mejorar" checked> Mejorar foto (fondo blanco y cuadrada)</label>
+      <p style="font-size:12px;color:var(--muted);margin:6px 0 0">Tip: toma la foto sobre una superficie clara y con buena luz.</p>
+    </div>
+    <div class="formcol">
+      <h2 id="ftitle">Nueva prenda</h2>
+      <div class="field"><label for="fNombre">Nota interna (no se muestra)</label><input id="fNombre" placeholder="Ej: body animal print"></div>
+      <div class="two">
+        <div class="field"><label for="fCat">Categoría</label><input id="fCat" list="cats" required placeholder="Ej: Bodys"><datalist id="cats"></datalist></div>
+        <div class="field"><label for="fLinea">Línea</label><select id="fLinea"></select></div>
+      </div>
+      <div class="field"><label for="fGen">Género</label><select id="fGen"><option>Mujer</option><option>Hombre</option><option>Unisex</option></select></div>
+      <div class="two">
+        <div class="field"><label for="fPrecio">Precio</label><input id="fPrecio" type="number" min="0" step="1000" required></div>
+        <div class="field"><label for="fTallas">Tallas</label><input id="fTallas" placeholder="Ej: S, M, L  ó  Única"></div>
+      </div>
+      <div class="field"><label for="fDesc">Descripción (opcional)</label><textarea id="fDesc" rows="2"></textarea></div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <label class="chk"><input type="checkbox" id="fNuevo" checked> Mostrar en "Lo nuevo"</label>
+        <label class="chk"><input type="checkbox" id="fActivo" checked> Visible en la tienda</label>
+        <label class="chk"><input type="checkbox" id="fAgotado"> Agotado</label>
+      </div>
+      <div id="ferr" class="err" hidden></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+        <button type="button" class="btn ghost" id="cancel">Cancelar</button>
+        <button class="btn" id="saveBtn">Guardar prenda</button>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
