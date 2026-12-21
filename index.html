@@ -10,7 +10,9 @@
 <meta property="og:title" content="BaraTodos · Todo a $20.000">
 <meta property="og:description" content="Toda la ropa a $20.000 en Medellín. Domicilio gratis en el Valle de Aburrá. Cupón del 20% en tu primera compra.">
 <meta property="og:image" content="img/bt/og.jpg">
-<link rel="icon" href="img/bt/favicon.png">
+<link rel="icon" href="img/brand/bt-mark.svg" type="image/svg+xml">
+<link rel="icon" href="img/bt/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -21,6 +23,7 @@
 <!-- Intro cinematográfica -->
 <div class="intro" id="intro" aria-hidden="true">
   <div class="bars"><i></i><i></i></div>
+  <img class="intro-mark" src="img/brand/bt-mark.svg" alt="">
   <div class="intro-word"><span>BARA</span><span>TODOS</span></div>
   <div class="intro-price">todo a <b>$20.000</b></div>
 </div>
@@ -28,7 +31,7 @@
 
 <header class="site" id="site">
   <div class="wrap">
-    <a class="logo" href="#inicio" aria-label="BaraTodos, inicio"><span class="mark">B</span><b>Bara<em>Todos</em></b></a>
+    <a class="logo" href="#inicio" aria-label="BaraTodos, inicio"><img class="mark" src="img/brand/bt-mark.svg" alt="" width="36" height="36"><b>Bara<em>Todos</em></b></a>
     <div class="lineswitch" role="tablist" aria-label="Línea">
       <button class="on" role="tab" aria-selected="true"><span class="lg">Todo a </span>$20.000</button>
       <button role="tab" aria-selected="false" id="premiumBtn">Premium <small>pronto</small></button>
@@ -61,7 +64,7 @@
         <div class="perks reveal">
           <div><b>$20.000</b><span>cualquier prenda</span></div>
           <div><b>Gratis</b><span>domicilio Valle de Aburrá</span></div>
-          <div><b>+10</b><span>prendas = precio mayorista</span></div>
+          <div id="perkMay"><b>+10</b><span>prendas = precio mayorista</span></div>
         </div>
       </div>
       <div class="hero-stage" id="stage" aria-hidden="true">
@@ -151,11 +154,12 @@
         <h2>¿Quieres vender ropa? <em>Compra por mayor.</em></h2>
         <p class="lead">Si tienes tienda, vendes por redes o apenas estás arrancando, te damos un precio mucho mejor que el de detal para que tu ganancia sea buena.</p>
         <ul class="ticks">
-          <li><b>Precio especial</b> desde <span class="minMay">10</span> prendas surtidas.</li>
+          <li><b>Precio especial</b> desde <span class="minMay">10</span> prendas surtidas, se aplica solo en el carrito.</li>
           <li><b>Surtido que rota:</b> llegan prendas nuevas cada semana.</li>
           <li><b>Fotos listas</b> para que publiques en tus redes.</li>
           <li><b>Domicilio gratis</b> en el Valle de Aburrá. Otras ciudades a convenir.</li>
         </ul>
+        <div class="escala" id="escala" hidden></div>
       </div>
       <form class="lead-form reveal" id="leadForm">
         <h3>Pide tu precio mayorista</h3>
@@ -179,7 +183,7 @@
 
 <footer class="site-foot">
   <div class="wrap">
-    <div class="foot-big">Bara<em>Todos</em></div>
+    <div class="foot-big"><img src="img/brand/bt-mark.svg" alt="" class="foot-mark">Bara<em>Todos</em></div>
     <div class="cols">
       <div><h4>Contacto</h4><p><a id="waLink" href="#" target="_blank" rel="noopener">WhatsApp 324 765 1584</a><br>Medellín, Antioquia<br><span id="igLine"></span></p></div>
       <div><h4>Domicilios gratis</h4><p>Medellín, Bello, Itagüí, Envigado, Sabaneta, La Estrella, Caldas, Copacabana, Girardota y Barbosa.</p></div>

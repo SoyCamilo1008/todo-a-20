@@ -122,6 +122,31 @@
       ls.set(DEMO_LEADS, all);
     },
 
+    // ---- Precios mayoristas por cantidad ----
+    async preciosMayorista({ todos = false } = {}) {
+      const def = [{ desde: 10, precio: 16000, activo: true }, { desde: 30, precio: 14000, activo: true }, { desde: 60, precio: 12000, activo: true }];
+      if (sb) {
+        let q = sb.from("precios_mayorista").select("*").order("desde");
+        if (!todos) q = q.eq("activo", true);
+        const { data, error } = await q;
+        if (error) throw error;
+        return data;
+      }
+      const all = ls.get("bt_demo_may", def); return todos ? all : all.filter((x) => x.activo);
+    },
+    async guardarPrecioMay(t, desdeAnterior) {
+      if (sb) {
+        if (desdeAnterior && desdeAnterior !== t.desde) { const { error: e1 } = await sb.from("precios_mayorista").delete().eq("desde", desdeAnterior); if (e1) throw e1; }
+        const { error } = await sb.from("precios_mayorista").upsert(t); if (error) throw error; return;
+      }
+      let all = (await this.preciosMayorista({ todos: true })).filter((x) => x.desde !== (desdeAnterior || t.desde) && x.desde !== t.desde);
+      all.push(t); all.sort((a, b) => a.desde - b.desde); ls.set("bt_demo_may", all);
+    },
+    async borrarPrecioMay(desde) {
+      if (sb) { const { error } = await sb.from("precios_mayorista").delete().eq("desde", desde); if (error) throw error; return; }
+      ls.set("bt_demo_may", (await this.preciosMayorista({ todos: true })).filter((x) => x.desde !== desde));
+    },
+
     // ---- Cupones ----
     async cupones({ todos = false } = {}) {
       if (sb) {

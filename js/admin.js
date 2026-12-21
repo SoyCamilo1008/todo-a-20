@@ -57,6 +57,7 @@
     document.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
     if (b.dataset.tab === "mayoristas") cargarLeads();
     if (b.dataset.tab === "cupones") cargarCupones();
+    if (b.dataset.tab === "lineas") cargarEscala();
     if (b.dataset.tab === "accesos") cargarAdmins();
   }));
 
@@ -298,6 +299,37 @@
     if (!confirm(`¿Dar acceso de administrador a ${em}? Podrá agregar, editar y borrar prendas.`)) return;
     try { await S.agregarAdmin(em); e.target.reset(); toast("Acceso agregado ✓"); cargarAdmins(); }
     catch (err) { toast(/duplicate/i.test(err.message) ? "Ese correo ya tiene acceso" : "No se pudo: " + err.message); }
+  });
+
+  // ---------- precios mayoristas ----------
+  let escala = [];
+  async function cargarEscala() {
+    try { escala = await S.preciosMayorista({ todos: true }); } catch (err) { toast("Error: " + err.message); return; }
+    escala.sort((a, b) => a.desde - b.desde);
+    $("#mlist").innerHTML = escala.map((t, i) => `<div class="arow" style="grid-template-columns:1fr auto">
+      <div><b>${escala[i + 1] ? `De ${t.desde} a ${escala[i + 1].desde - 1}` : `${t.desde} o más`} prendas → ${S.fmt(t.precio)} c/u</b>
+        <div class="meta">Ahorro de ${Math.round((1 - t.precio / C.PRECIO_BASE) * 100)}% frente a ${S.fmt(C.PRECIO_BASE)}</div></div>
+      <div class="acts"><button class="tg ${t.activo ? "on" : ""}" data-ma="${t.desde}">${t.activo ? "Activo" : "Apagado"}</button>
+        <button class="tg" data-me="${t.desde}">Editar</button><button class="tg danger" data-md="${t.desde}">Borrar</button></div></div>`).join("") || `<div class="empty">Sin precios mayoristas: todo se cobra a ${S.fmt(C.PRECIO_BASE)}.</div>`;
+  }
+  $("#mlist").addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const t = escala.find((x) => String(x.desde) === (b.dataset.ma || b.dataset.me || b.dataset.md)); if (!t) return;
+    try {
+      if (b.dataset.ma) await S.guardarPrecioMay({ ...t, activo: !t.activo });
+      else if (b.dataset.me) {
+        const d = prompt("Desde cuántas prendas", t.desde); if (!d || isNaN(+d) || +d < 2) return;
+        const pr = prompt("Precio por prenda", t.precio); if (!pr || isNaN(+pr) || +pr < 1000) return;
+        await S.guardarPrecioMay({ desde: Math.round(+d), precio: Math.round(+pr), activo: t.activo }, t.desde);
+      } else if (b.dataset.md) { if (!confirm(`¿Borrar el nivel desde ${t.desde} prendas?`)) return; await S.borrarPrecioMay(t.desde); }
+      toast("Precios mayoristas actualizados ✓"); cargarEscala();
+    } catch (err) { toast("Error: " + err.message); }
+  });
+  $("#mayForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const t = { desde: Math.round(+$("#mDesde").value), precio: Math.round(+$("#mPrecio").value), activo: true };
+    if (escala.some((x) => x.desde === t.desde)) return toast("Ya hay un nivel desde esa cantidad. Usa Editar.");
+    try { await S.guardarPrecioMay(t); e.target.reset(); toast("Nivel agregado ✓"); cargarEscala(); } catch (err) { toast("Error: " + err.message); }
   });
 
   // ---------- líneas ----------

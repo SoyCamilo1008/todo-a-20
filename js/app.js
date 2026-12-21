@@ -6,7 +6,7 @@
   const WA = C.WHATSAPP;
   const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-  let productos = [], cupones = [];
+  let productos = [], cupones = [], escala = [];
   let cart = LS.get("bt_cart", []);              // [{id, talla, qty}]
   let cupon = LS.get("bt_cupon", null);          // {codigo, porcentaje}
   const st = { gen: "Todos", cat: "Todas", q: "", limite: 24 };
@@ -185,11 +185,17 @@
     const b = $("#openCart"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
     toast("Agregado al carrito ✓");
   }
+  // escala mayorista: el precio por prenda baja según cuántas prendas lleve en total
+  const nivel = (n) => escala.filter((t) => n >= t.desde).pop() || null;
+  const siguiente = (n) => escala.find((t) => n < t.desde) || null;
   function totales() {
     const items = cart.map((i) => ({ ...i, p: productos.find((x) => x.id === i.id) })).filter((i) => i.p);
-    const sub = items.reduce((a, i) => a + precio(i.p) * i.qty, 0);
-    const desc = cupon ? Math.round((sub * cupon.porcentaje) / 100) : 0;
-    return { items, sub, desc, total: sub - desc, n: items.reduce((a, i) => a + i.qty, 0) };
+    const n = items.reduce((a, i) => a + i.qty, 0), niv = nivel(n);
+    const unit = (p) => (niv ? Math.min(niv.precio, precio(p)) : precio(p));
+    const bruto = items.reduce((a, i) => a + precio(i.p) * i.qty, 0);
+    const sub = items.reduce((a, i) => a + unit(i.p) * i.qty, 0);
+    const desc = cupon && !niv ? Math.round((sub * cupon.porcentaje) / 100) : 0;
+    return { items, bruto, sub, ahorroMay: bruto - sub, niv, unit, desc, total: sub - desc, n };
   }
   function pintarCarrito() {
     const t = totales();
@@ -206,18 +212,22 @@
         <div><b>${esc(i.p.nombre || i.p.categoria)}</b><small>Ref ${esc(ref(i.p))}</small><br>
           ${tallas.length > 1 ? `<select data-talla aria-label="Talla"><option value="">Talla…</option>${tallas.map((x) => `<option ${x === i.talla ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : `<small>Talla: ${esc(i.talla || "a confirmar")}</small>`}
           <br><div class="qty"><button data-dq="-1" aria-label="Menos">−</button><span>${i.qty}</span><button data-dq="1" aria-label="Más">+</button></div></div>
-        <div style="text-align:right"><div class="pr">${fmt(precio(i.p) * i.qty)}</div><button class="rm" data-rm>Quitar</button></div>
+        <div style="text-align:right">${t.niv ? `<small style="text-decoration:line-through">${fmt(precio(i.p) * i.qty)}</small>` : ""}<div class="pr">${fmt(t.unit(i.p) * i.qty)}</div><button class="rm" data-rm>Quitar</button></div>
       </div>`;
     }).join("");
-    const may = t.n >= C.MINIMO_MAYORISTA;
+    const sig = siguiente(t.n);
+    const notaMay = t.niv
+      ? `<div class="note may">📦 Precio mayorista: ${fmt(t.niv.precio)} por prenda${sig ? `. Con ${sig.desde - t.n} más bajas a ${fmt(sig.precio)}` : ""}.</div>`
+      : sig ? `<div class="note">📦 Te faltan ${sig.desde - t.n} prendas para precio mayorista: ${fmt(sig.precio)} por prenda.</div>` : "";
     $("#cartFoot").innerHTML = `
-      ${cupon ? `<div class="cupon-ok"><span>🎟️ Cupón ${esc(cupon.codigo)} · ${cupon.porcentaje}% OFF</span><button data-quitar-cupon>Quitar</button></div>`
+      ${t.niv && cupon ? `<div class="note">Tu cupón ${esc(cupon.codigo)} aplica en compras al detal. Con precio mayorista ya tienes el mejor precio.</div>` : ""}
+      ${t.niv ? "" : cupon ? `<div class="cupon-ok"><span>🎟️ Cupón ${esc(cupon.codigo)} · ${cupon.porcentaje}% OFF</span><button data-quitar-cupon>Quitar</button></div>`
         : `<form class="cupon-row" id="cuponForm"><input id="cuponIn" placeholder="¿Tienes cupón?" aria-label="Código de cupón" maxlength="20"><button>Aplicar</button></form>
            <button class="get-cupon" data-open-coupon>🎁 ¿No tienes? Recibe tu cupón del 20% aquí</button>`}
-      ${may ? `<div class="note may">🔥 Llevas ${t.n} prendas: calificas para precio mayorista. Te lo confirmamos por WhatsApp.</div>`
-        : `<div class="note">Te faltan ${C.MINIMO_MAYORISTA - t.n} prendas para precio mayorista.</div>`}
+      ${notaMay}
       <div class="tot">
-        <div><span>Subtotal (${t.n} ${t.n === 1 ? "prenda" : "prendas"})</span><span>${fmt(t.sub)}</span></div>
+        <div><span>Subtotal (${t.n} ${t.n === 1 ? "prenda" : "prendas"})</span><span>${fmt(t.bruto)}</span></div>
+        ${t.ahorroMay ? `<div class="disc"><span>Precio mayorista (${fmt(t.niv.precio)} c/u)</span><span>−${fmt(t.ahorroMay)}</span></div>` : ""}
         ${t.desc ? `<div class="disc"><span>Descuento ${cupon.porcentaje}%</span><span>−${fmt(t.desc)}</span></div>` : ""}
         <div><span>Domicilio Valle de Aburrá</span><span>Gratis</span></div>
         <div class="big"><span>Total</span><span>${fmt(t.total)}</span></div>
@@ -262,13 +272,14 @@
     const falta = t.items.find((i) => tallasDe(i.p).length > 1 && !i.talla);
     if (falta) { toast(`Elige la talla de "${falta.p.nombre || falta.p.categoria}"`); return; }
     const nombre = ($("#cNombre")?.value || "").trim(), barrio = ($("#cBarrio")?.value || "").trim();
-    const lines = t.items.map((i, k) => `${k + 1}. ${i.p.nombre || i.p.categoria} · Ref ${ref(i.p)}${i.talla ? " · Talla " + i.talla : ""} · x${i.qty} = ${fmt(precio(i.p) * i.qty)}`);
+    const lines = t.items.map((i, k) => `${k + 1}. ${i.p.nombre || i.p.categoria} · Ref ${ref(i.p)}${i.talla ? " · Talla " + i.talla : ""} · x${i.qty} = ${fmt(t.unit(i.p) * i.qty)}`);
     const txt = [
       "Hola BaraTodos 👋 Quiero hacer este pedido:", "", ...lines, "",
-      `Prendas: ${t.n}`, `Subtotal: ${fmt(t.sub)}`,
+      `Prendas: ${t.n}`, `Subtotal: ${fmt(t.bruto)}`,
+      ...(t.ahorroMay ? [`Precio mayorista (${fmt(t.niv.precio)} c/u): −${fmt(t.ahorroMay)}`] : []),
       ...(t.desc ? [`Cupón ${cupon.codigo} (−${cupon.porcentaje}%): −${fmt(t.desc)}`] : []),
       `*Total: ${fmt(t.total)}*`,
-      ...(t.n >= C.MINIMO_MAYORISTA ? ["", `📦 Son ${t.n} prendas: quiero el precio mayorista.`] : []),
+      ...(t.niv ? ["", `📦 Pedido al por mayor (${t.n} prendas).`] : []),
       "", ...(nombre ? [`Nombre: ${nombre}`] : []), ...(barrio ? [`Barrio / municipio: ${barrio}`] : []),
       "¿Me confirman disponibilidad para coordinar el pago y el domicilio?",
     ].join("\n");
@@ -342,6 +353,15 @@
   };
 
   // ---------- mayoristas ----------
+  function pintarEscala() {
+    if (!escala.length) return;
+    const min = escala[0].desde, best = escala[escala.length - 1];
+    $$(".minMay").forEach((e) => (e.textContent = min));
+    $("#perkMay").innerHTML = `<b>${fmt(best.precio)}</b><span>por mayor, desde ${best.desde} prendas</span>`;
+    $("#escala").innerHTML = `<div class="tier"><small>1 a ${min - 1} prendas</small><b>${fmt(C.PRECIO_BASE)}</b><span>al detal</span></div>` +
+      escala.map((t, i) => `<div class="tier ${i === escala.length - 1 ? "best" : ""}"><small>${escala[i + 1] ? `${t.desde} a ${escala[i + 1].desde - 1}` : `${t.desde} o más`} prendas</small><b>${fmt(t.precio)}</b><span>por prenda · ahorras ${Math.round((1 - t.precio / C.PRECIO_BASE) * 100)}%</span></div>`).join("");
+    $("#escala").hidden = false;
+  }
   $("#leadForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const lead = { nombre: $("#lNombre").value.trim(), telefono: $("#lTel").value.trim(), ciudad: $("#lCiudad").value.trim(), tipo_negocio: $("#lTipo").value, cantidad: $("#lCant").value, mensaje: $("#lMsg").value.trim() };
@@ -358,13 +378,14 @@
   observe();
   (async () => {
     try {
-      const [ps, cs] = await Promise.all([S.productos(), S.cupones().catch(() => [])]);
+      const [ps, cs, es] = await Promise.all([S.productos(), S.cupones().catch(() => []), S.preciosMayorista().catch(() => [])]);
+      escala = (es || []).filter((t) => t.activo !== false).sort((a, b) => a.desde - b.desde);
       productos = ps.filter((p) => !p.linea || p.linea === C.LINEA);
       cupones = cs;
       if (cupon && !cupones.some((x) => x.codigo === cupon.codigo)) cupon = null;
       cart = cart.filter((i) => productos.some((p) => p.id === i.id));
       guardarCart();
     } catch (err) { console.error(err); $("#grid").innerHTML = `<div class="empty">No pudimos cargar el catálogo. Revisa tu conexión o escríbenos por WhatsApp.</div>`; return; }
-    pintarHero(); pintarGeneros(); pintarRail(); pintarFiltros(); pintarGrid(); pintarCarrito(); observe();
+    pintarEscala(); pintarHero(); pintarGeneros(); pintarRail(); pintarFiltros(); pintarGrid(); pintarCarrito(); observe();
   })();
 })();
