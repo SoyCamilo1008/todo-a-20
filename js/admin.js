@@ -56,6 +56,7 @@
     document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("on", x === b));
     document.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
     if (b.dataset.tab === "mayoristas") cargarLeads();
+    if (b.dataset.tab === "cupones") cargarCupones();
     if (b.dataset.tab === "accesos") cargarAdmins();
   }));
 
@@ -75,7 +76,7 @@
     const ln = (s) => (lineas.find((l) => l.slug === s) || {}).nombre || s;
     $("#alist").innerHTML = list.map((p) => `<div class="arow ${p.activo ? "" : "off"}">
       <img src="${S.esc(p.imagen_url)}" alt="" loading="lazy">
-      <div><b>${S.esc(p.categoria)} · Ref ${S.esc(String(p.codigo || p.id).slice(0, 6).toUpperCase())}</b><div class="meta">${S.esc(p.genero || "")} · ${p.tallas ? "Tallas: " + S.esc(p.tallas) : "<i>Sin tallas</i>"} · ${S.esc(ln(p.linea))} · ${S.fmt(p.precio)}${p.nombre ? " · " + S.esc(p.nombre) : ""}</div></div>
+      <div><b>${S.esc(p.nombre || p.categoria)} · Ref ${S.esc(String(p.codigo || p.id).slice(0, 6).toUpperCase())}</b><div class="meta">${S.esc(p.genero || "")} · ${p.tallas ? "Tallas: " + S.esc(p.tallas) : "<i>Sin tallas</i>"} · ${S.esc(ln(p.linea))} · ${S.fmt(p.precio)}${" · " + S.esc(p.categoria)}</div></div>
       <div class="acts">
         <button class="tg pink ${p.nuevo ? "on" : ""}" data-t="nuevo" data-id="${p.id}">Nuevo</button>
         <button class="tg ${p.activo ? "on" : ""}" data-t="activo" data-id="${p.id}">${p.activo ? "Visible" : "Oculta"}</button>
@@ -125,17 +126,17 @@
   // procesa la foto: cuadrada 1000x1000 con fondo blanco y aclarado del fondo
   async function procesar(file, mejorar) {
     const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
-    const N = 1000, cv = document.createElement("canvas"); cv.width = cv.height = N;
-    const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, N, N);
-    const k = Math.min((N * 0.9) / img.width, (N * 0.9) / img.height);
+    const N = 1000, NW = 800, cv = document.createElement("canvas"); cv.width = NW; cv.height = N;
+    const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, NW, N);
+    const k = Math.min((NW * 0.9) / img.width, (N * 0.9) / img.height);
     const w = img.width * k, h = img.height * k;
-    ctx.drawImage(img, (N - w) / 2, (N - h) / 2, w, h);
+    ctx.drawImage(img, (NW - w) / 2, (N - h) / 2, w, h);
     if (mejorar) {
-      const d = ctx.getImageData(0, 0, N, N), px = d.data;
-      const x0 = Math.round((N - w) / 2), y0 = Math.round((N - h) / 2), b = 16, samples = [[], [], []];
+      const d = ctx.getImageData(0, 0, NW, N), px = d.data;
+      const x0 = Math.round((NW - w) / 2), y0 = Math.round((N - h) / 2), b = 16, samples = [[], [], []];
       for (let y = y0; y < y0 + h; y += 4) for (let x = x0; x < x0 + w; x += 4) {
         if (x - x0 > b && x0 + w - x > b && y - y0 > b && y0 + h - y > b) continue;
-        const i = (y * N + x) * 4; samples[0].push(px[i]); samples[1].push(px[i + 1]); samples[2].push(px[i + 2]);
+        const i = (y * NW + x) * 4; samples[0].push(px[i]); samples[1].push(px[i + 1]); samples[2].push(px[i + 2]);
       }
       const ref = samples.map((s) => { s.sort((a, b) => a - b); return Math.max(60, s[Math.floor(s.length * 0.7)] || 255); });
       const g = ref.map((r) => 250 / r);
@@ -148,11 +149,40 @@
     }
     return await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.86));
   }
+  // ---- quitar fondo con IA (se ejecuta en el navegador, la foto no sale a ningún servicio) ----
+  let ia = null;
+  async function quitarFondo(file) {
+    if (!ia) ia = import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm");
+    const mod = await ia;
+    return await mod.removeBackground(file, { output: { format: "image/png" } });
+  }
+  // recorta al contorno de la prenda y la centra en un lienzo 4:5 transparente (WebP)
+  async function estudio(pngBlob) {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(pngBlob); });
+    const t = document.createElement("canvas"); t.width = img.width; t.height = img.height;
+    const tc = t.getContext("2d"); tc.drawImage(img, 0, 0);
+    const px = tc.getImageData(0, 0, t.width, t.height).data;
+    let x0 = t.width, y0 = t.height, x1 = 0, y1 = 0;
+    for (let y = 0; y < t.height; y += 2) for (let x = 0; x < t.width; x += 2) if (px[(y * t.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0 || y1 <= y0) throw new Error("vacía");
+    const W = 800, H = 1000, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const w = x1 - x0, h = y1 - y0, k = Math.min((W * 0.86) / w, (H * 0.86) / h);
+    cv.getContext("2d").drawImage(t, x0, y0, w, h, (W - w * k) / 2, (H - h * k) / 2, w * k, h * k);
+    return await new Promise((res) => cv.toBlob((b) => (b && b.type === "image/webp" ? res(b) : cv.toBlob(res, "image/png")), "image/webp", 0.86));
+  }
   async function elegir(file) {
     if (!file || !file.type.startsWith("image/")) return;
-    blob = await procesar(file, $("#mejorar").checked); blob._src = file;
-    $("#prev").src = URL.createObjectURL(blob); $("#prev").hidden = false; $("#dropTxt").hidden = true;
+    $("#prev").src = URL.createObjectURL(file); $("#prev").hidden = false; $("#dropTxt").hidden = true;
+    if ($("#quitarFondo").checked) {
+      drop.classList.add("busy"); $("#saveBtn").disabled = true;
+      try { blob = await estudio(await quitarFondo(file)); $("#iaMsg").textContent = "✓ Fondo quitado con IA. Si no te gusta, desmarca la casilla para usar la foto original."; }
+      catch (err) { console.warn(err); blob = await procesar(file, $("#mejorar").checked); $("#iaMsg").textContent = "No se pudo quitar el fondo con IA en este dispositivo; se usó la foto con fondo aclarado."; }
+      finally { drop.classList.remove("busy"); $("#saveBtn").disabled = false; }
+    } else blob = await procesar(file, $("#mejorar").checked);
+    blob._src = file;
+    $("#prev").src = URL.createObjectURL(blob);
   }
+  $("#quitarFondo").onchange = () => { if (blob?._src) elegir(blob._src); };
   $("#file").onchange = (e) => elegir(e.target.files[0]);
   $("#mejorar").onchange = () => { if (blob?._src) elegir(blob._src); };
   const drop = $("#drop");
@@ -196,6 +226,53 @@
     const id = e.target.dataset.dl; if (!id || !confirm("¿Borrar este contacto?")) return;
     try { await S.borrarMayorista(id); cargarLeads(); } catch (err) { toast("Error: " + err.message); }
   });
+
+  // ---------- cupones ----------
+  let leadsC = [];
+  async function cargarCupones() {
+    $("#cupBienv").textContent = C.CUPON_BIENVENIDA;
+    let cs = [];
+    try { [cs, leadsC] = await Promise.all([S.cupones({ todos: true }), S.leadsCupon()]); } catch (err) { toast("Error: " + err.message); }
+    $("#clist").innerHTML = cs.map((c) => `<div class="arow" style="grid-template-columns:1fr auto">
+      <div><b style="font-family:var(--display);letter-spacing:.06em">${S.esc(c.codigo)}</b> · ${c.porcentaje}% OFF${c.codigo === C.CUPON_BIENVENIDA ? ' <span class="tg on" style="padding:2px 8px">bienvenida</span>' : ""}
+        <div class="meta">${S.esc(c.descripcion || "")} · ${leadsC.filter((l) => l.cupon === c.codigo).length} personas lo han pedido</div></div>
+      <div class="acts"><button class="tg ${c.activo ? "on" : ""}" data-ca="${S.esc(c.codigo)}">${c.activo ? "Activo" : "Apagado"}</button>
+        <button class="tg" data-cp="${S.esc(c.codigo)}">Cambiar %</button>
+        ${c.codigo === C.CUPON_BIENVENIDA ? "" : `<button class="tg danger" data-cd="${S.esc(c.codigo)}">Borrar</button>`}</div></div>`).join("") || `<div class="empty">No hay cupones.</div>`;
+    $("#clist")._cs = cs;
+    $("#cleads").innerHTML = leadsC.map((l) => {
+      const tel = String(l.telefono || "").replace(/\D/g, ""); const telWa = tel.length === 10 ? "57" + tel : tel;
+      return `<tr><td>${new Date(l.created_at).toLocaleDateString("es-CO")}</td><td><b>${S.esc(l.nombre)}</b></td>
+        <td><a href="https://wa.me/${telWa}" target="_blank" rel="noopener">${S.esc(l.telefono)}</a></td><td>${S.esc(l.cupon || "")}</td>
+        <td><button class="tg danger" data-cl="${l.id}">Borrar</button></td></tr>`;
+    }).join("") || `<tr><td colspan="5" class="empty">Aún nadie ha pedido su cupón.</td></tr>`;
+  }
+  $("#clist").addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const c = ($("#clist")._cs || []).find((x) => x.codigo === (b.dataset.ca || b.dataset.cp || b.dataset.cd)); if (!c) return;
+    try {
+      if (b.dataset.ca) await S.guardarCupon({ ...c, activo: !c.activo });
+      else if (b.dataset.cp) { const v = prompt(`Nuevo porcentaje para ${c.codigo}`, c.porcentaje); if (!v || isNaN(+v) || +v < 1 || +v > 90) return; await S.guardarCupon({ ...c, porcentaje: Math.round(+v) }); }
+      else if (b.dataset.cd) { if (!confirm(`¿Borrar el cupón ${c.codigo}?`)) return; await S.borrarCupon(c.codigo); }
+      toast("Cupón actualizado ✓"); cargarCupones();
+    } catch (err) { toast("Error: " + err.message); }
+  });
+  $("#cuponForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const c = { codigo: $("#cuCod").value.trim().toUpperCase().replace(/\s+/g, ""), porcentaje: +$("#cuPct").value, descripcion: $("#cuDesc").value.trim(), activo: true };
+    if (!/^[A-Z0-9_-]{3,20}$/.test(c.codigo)) return toast("El código debe tener de 3 a 20 letras o números, sin espacios");
+    try { await S.guardarCupon(c); e.target.reset(); toast("Cupón creado ✓"); cargarCupones(); } catch (err) { toast("Error: " + err.message); }
+  });
+  $("#cleads").addEventListener("click", async (e) => {
+    const id = e.target.dataset.cl; if (!id || !confirm("¿Borrar esta persona de la lista?")) return;
+    try { await S.borrarLeadCupon(id); cargarCupones(); } catch (err) { toast("Error: " + err.message); }
+  });
+  $("#csvBtn").onclick = () => {
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [["Fecha", "Nombre", "WhatsApp", "Cupón"], ...leadsC.map((l) => [new Date(l.created_at).toLocaleString("es-CO"), l.nombre, l.telefono, l.cupon])];
+    const blobCsv = new Blob(["\ufeff" + rows.map((r) => r.map(q).join(";")).join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blobCsv); a.download = "clientes-cupon-baratodos.csv"; a.click();
+  };
 
   // ---------- accesos (correos permitidos) ----------
   async function cargarAdmins() {

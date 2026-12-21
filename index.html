@@ -2,149 +2,190 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>if(location.protocol==="http:"&&location.hostname!=="localhost")location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Todo a 20 · Toda la ropa a $20.000 en Medellín</title>
-<meta name="description" content="Todo a 20: toda la ropa a $20.000 en Medellín. Ventas al detal y al por mayor para emprendedores. Domicilio gratis en el Valle de Aburrá.">
-<meta property="og:title" content="Todo a 20 · Toda la ropa a $20.000">
-<meta property="og:description" content="Ropa a $20.000 en Medellín. Domicilio gratis en el Valle de Aburrá. Precios especiales para mayoristas.">
-<meta property="og:image" content="img/catalogo/p31.jpg">
+<script>if(location.protocol==="http:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BaraTodos · Toda la ropa a $20.000 · Medellín</title>
+<meta name="description" content="BaraTodos: toda la ropa a $20.000 en Medellín. Para mujer, hombre y unisex. Al detal y al por mayor. Domicilio gratis en el Valle de Aburrá. Pide tu cupón del 20%.">
+<meta name="theme-color" content="#0a0a0a">
+<meta property="og:title" content="BaraTodos · Todo a $20.000">
+<meta property="og:description" content="Toda la ropa a $20.000 en Medellín. Domicilio gratis en el Valle de Aburrá. Cupón del 20% en tu primera compra.">
+<meta property="og:image" content="img/bt/og.jpg">
+<link rel="icon" href="img/bt/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/bt.css">
 </head>
-<body>
+<body class="intro-on">
 
-<div class="topbar" aria-label="Avisos">
-  <div class="track" id="marquee"></div>
+<!-- Intro cinematográfica -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="bars"><i></i><i></i></div>
+  <div class="intro-word"><span>BARA</span><span>TODOS</span></div>
+  <div class="intro-price">todo a <b>$20.000</b></div>
 </div>
+<div class="grain" aria-hidden="true"></div>
 
-<header class="site">
+<header class="site" id="site">
   <div class="wrap">
-    <a class="logo" href="#inicio" aria-label="Todo a 20, inicio">
-      <span class="sticker">20</span><b>Todo a 20</b>
-    </a>
+    <a class="logo" href="#inicio" aria-label="BaraTodos, inicio"><span class="mark">B</span><b>Bara<em>Todos</em></b></a>
+    <div class="lineswitch" role="tablist" aria-label="Línea">
+      <button class="on" role="tab" aria-selected="true"><span class="lg">Todo a </span>$20.000</button>
+      <button role="tab" aria-selected="false" id="premiumBtn">Premium <small>pronto</small></button>
+    </div>
     <nav class="main">
-      <a href="#novedades">Novedades</a>
       <a href="#catalogo">Catálogo</a>
       <a href="#mayoristas">Mayoristas</a>
-      <a href="#contacto">Contacto</a>
+      <a href="#como">Cómo comprar</a>
     </nav>
     <button class="cart-btn" id="openCart" aria-label="Abrir carrito">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
-      Carrito <span class="count" id="cartCount">0</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 12.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>
+      <span class="count" id="cartCount">0</span>
     </button>
   </div>
 </header>
 
 <main id="inicio">
-  <section class="hero">
-    <div class="wrap top">
-      <div>
-        <span class="eyebrow">Medellín · Detal y por mayor</span>
-        <h1>Toda la ropa a <span class="hl">$20.000</span></h1>
-        <p class="lead">Lo que cojas vale lo mismo: <b>20 mil</b>. Ropa para estrenar sin pensarlo dos veces, y el mejor surtido para que montes tu propio negocio.</p>
-        <div class="btns">
-          <a class="btn" href="#catalogo">Ver catálogo</a>
-          <a class="btn yellow" href="#mayoristas">Quiero vender ropa</a>
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="spot" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <span class="eyebrow reveal">Medellín · Detal y por mayor · Mujer, hombre y unisex</span>
+        <h1 class="reveal"><span class="l1">Todo</span><span class="l2">a <em>$20.000</em></span></h1>
+        <p class="lead reveal">Lo que cojas vale lo mismo. Ropa para estrenar sin pensarlo dos veces y el surtido perfecto para que montes tu propio negocio.</p>
+        <div class="btns reveal">
+          <a class="btn lime" href="#catalogo">Ver la colección</a>
+          <button class="btn ghost" data-open-coupon>Quiero mi 20% OFF</button>
+        </div>
+        <div class="perks reveal">
+          <div><b>$20.000</b><span>cualquier prenda</span></div>
+          <div><b>Gratis</b><span>domicilio Valle de Aburrá</span></div>
+          <div><b>+10</b><span>prendas = precio mayorista</span></div>
         </div>
       </div>
-      <div class="collage" aria-hidden="true">
-        <figure class="c1"><img src="img/catalogo/p31.jpg" alt=""></figure>
-        <figure class="c2"><img src="img/catalogo/p58.jpg" alt=""></figure>
-        <figure class="c3"><img src="img/catalogo/p09.jpg" alt=""></figure>
-        <figure class="c4"><img src="img/catalogo/p40.jpg" alt=""></figure>
-        <div class="price-sticker"><div><small>TODO A</small><strong>$20</strong><small>MIL</small></div></div>
+      <div class="hero-stage" id="stage" aria-hidden="true">
+        <div class="ring"></div>
+        <figure class="f1"><img alt="" id="h1"></figure>
+        <figure class="f2"><img alt="" id="h2"></figure>
+        <figure class="f3"><img alt="" id="h3"></figure>
+        <div class="sticker"><small>todo a</small><strong>20</strong><small>mil</small></div>
       </div>
     </div>
+    <a class="scroll-cue" href="#para-todos" aria-label="Bajar"><span></span></a>
+  </section>
+
+  <div class="marquee" aria-label="Avisos"><div class="track" id="marquee"></div></div>
+
+  <!-- PARA TODOS -->
+  <section class="block" id="para-todos">
     <div class="wrap">
-      <div class="perks">
-        <div class="perk"><div class="ico">🏷️</div><div><b>Todo a $20.000</b><span>Un solo precio, sin letra pequeña</span></div></div>
-        <div class="perk"><div class="ico">🛵</div><div><b>Domicilio GRATIS</b><span>En todo el Valle de Aburrá</span></div></div>
-        <div class="perk"><div class="ico">📦</div><div><b>Precio mayorista</b><span>Mucho mejor precio por cantidad</span></div></div>
+      <div class="sec-head reveal">
+        <span class="eyebrow">Para todos</span>
+        <h2>Una tienda, <em>todos los estilos.</em></h2>
       </div>
+      <div class="genders" id="genders"></div>
     </div>
   </section>
 
-  <section class="block" id="novedades" style="padding-top:30px">
+  <!-- LO NUEVO -->
+  <section class="block dark2" id="novedades">
     <div class="wrap">
-      <div class="sec-head">
-        <div><h2>Lo nuevo 🔥</h2><p>Lo último que llegó al local.</p></div>
-        <div class="rail-nav"><button data-rail="-1" aria-label="Anterior">‹</button><button data-rail="1" aria-label="Siguiente">›</button></div>
+      <div class="sec-head row reveal">
+        <div><span class="eyebrow">Recién llegado</span><h2>Lo <em>nuevo</em></h2></div>
+        <div class="rail-nav"><button data-rail="-1" aria-label="Anterior">←</button><button data-rail="1" aria-label="Siguiente">→</button></div>
       </div>
-      <div class="rail" id="rail"></div>
     </div>
+    <div class="rail" id="rail"></div>
   </section>
 
-  <section class="block" id="catalogo" style="padding-top:20px">
+  <!-- CUPÓN -->
+  <section class="coupon-band reveal" id="cupon">
     <div class="wrap">
-      <div class="sec-head">
-        <div><h2>Catálogo</h2><p id="catCount">Cargando prendas…</p></div>
-        <div class="lines" id="lines"></div>
-      </div>
-      <div class="tools">
-        <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar: body, chanclas, brasier, camiseta…" aria-label="Buscar por tipo de prenda"></label>
-      </div>
-      <div class="chips" id="filtros" aria-label="Filtros principales"></div>
-      <div class="chips" id="chips" aria-label="Tipo de prenda"></div>
-      <div class="grid" id="grid"></div>
-    </div>
-  </section>
-
-  <section class="block" id="mayoristas">
-    <div class="wrap">
-      <div class="whole">
+      <div class="cb-in">
+        <div class="cb-big">20<span>%</span><small>OFF</small></div>
         <div>
-          <span class="eyebrow">Para emprendedores</span>
-          <h2>¿Quieres vender ropa? <em>Te va mejor comprando por mayor.</em></h2>
-          <p>Si tienes tienda, vendes por catálogo, por redes o apenas estás arrancando, te damos un precio mucho mejor que el de detal para que tu ganancia sea buena.</p>
-          <ul>
-            <li><i>✓</i><span><b>Precio especial por cantidad</b> desde <span class="minMay">10</span> prendas surtidas.</span></li>
-            <li><i>✓</i><span><b>Surtido que rota:</b> llegan prendas nuevas cada semana.</span></li>
-            <li><i>✓</i><span><b>Fotos listas</b> para que publiques en tus redes.</span></li>
-            <li><i>✓</i><span><b>Domicilio gratis</b> en el Valle de Aburrá. Envíos a otras ciudades a convenir.</span></li>
-          </ul>
+          <h2>Tu primera compra con <em>20% de descuento</em></h2>
+          <p>Déjanos tu nombre y tu WhatsApp, te damos tu cupón al instante y lo aplicamos en tu carrito.</p>
+          <button class="btn lime" data-open-coupon>Recibir mi cupón</button>
         </div>
-        <form class="lead" id="leadForm">
-          <h3>Pide tu precio mayorista</h3>
-          <div class="field"><label for="lNombre">Nombre</label><input id="lNombre" required autocomplete="name"></div>
-          <div class="two">
-            <div class="field"><label for="lTel">WhatsApp</label><input id="lTel" required inputmode="tel" autocomplete="tel" placeholder="300 000 0000"></div>
-            <div class="field"><label for="lCiudad">Ciudad / municipio</label><input id="lCiudad" required placeholder="Medellín"></div>
-          </div>
-          <div class="two">
-            <div class="field"><label for="lTipo">¿Cómo vendes?</label>
-              <select id="lTipo"><option>Apenas voy a empezar</option><option>Tienda física</option><option>Redes sociales / catálogo</option><option>Otro</option></select></div>
-            <div class="field"><label for="lCant">Cantidad aprox.</label>
-              <select id="lCant"><option>10 a 30 prendas</option><option>30 a 60 prendas</option><option>60 a 100 prendas</option><option>Más de 100</option></select></div>
-          </div>
-          <div class="field"><label for="lMsg">¿Qué te interesa? (opcional)</label><textarea id="lMsg" rows="2" placeholder="Ej: bodys, ropa interior, camisetas de hombre…"></textarea></div>
-          <button class="btn green" type="submit" style="justify-content:center">Enviar por WhatsApp</button>
-          <div id="leadOk" class="ok" hidden>¡Listo! Te abrimos WhatsApp para que nos envíes tu solicitud.</div>
-        </form>
       </div>
+    </div>
+  </section>
+
+  <!-- CATÁLOGO -->
+  <section class="block" id="catalogo">
+    <div class="wrap">
+      <div class="sec-head row reveal">
+        <div><span class="eyebrow">Colección completa</span><h2>Catálogo</h2></div>
+        <p class="count-note" id="catCount">Cargando prendas…</p>
+      </div>
+    </div>
+    <div class="filters" id="filters">
+      <div class="wrap">
+        <div class="seg" id="genSeg"></div>
+        <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar: body, chanclas, camiseta…" aria-label="Buscar"></label>
+      </div>
+      <div class="wrap"><div class="chips" id="chips"></div></div>
+    </div>
+    <div class="wrap"><div class="grid" id="grid"></div><div class="more" id="more"></div></div>
+  </section>
+
+  <!-- CÓMO COMPRAR -->
+  <section class="block" id="como">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="eyebrow">Fácil y rápido</span><h2>Cómo <em>comprar</em></h2></div>
+      <div class="steps">
+        <div class="step reveal"><b>01</b><h3>Elige tus prendas</h3><p>Todo vale $20.000. Escoge talla y agrégalas al carrito.</p></div>
+        <div class="step reveal"><b>02</b><h3>Aplica tu cupón</h3><p>Pide tu cupón del 20% y se descuenta solo en el total.</p></div>
+        <div class="step reveal"><b>03</b><h3>Finaliza por WhatsApp</h3><p>Te llega el pedido armado. Confirmamos, pagas y te lo llevamos gratis en el Valle de Aburrá.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAYORISTAS -->
+  <section class="block dark2" id="mayoristas">
+    <div class="wrap whole">
+      <div class="reveal">
+        <span class="eyebrow">Para emprendedores</span>
+        <h2>¿Quieres vender ropa? <em>Compra por mayor.</em></h2>
+        <p class="lead">Si tienes tienda, vendes por redes o apenas estás arrancando, te damos un precio mucho mejor que el de detal para que tu ganancia sea buena.</p>
+        <ul class="ticks">
+          <li><b>Precio especial</b> desde <span class="minMay">10</span> prendas surtidas.</li>
+          <li><b>Surtido que rota:</b> llegan prendas nuevas cada semana.</li>
+          <li><b>Fotos listas</b> para que publiques en tus redes.</li>
+          <li><b>Domicilio gratis</b> en el Valle de Aburrá. Otras ciudades a convenir.</li>
+        </ul>
+      </div>
+      <form class="lead-form reveal" id="leadForm">
+        <h3>Pide tu precio mayorista</h3>
+        <div class="field"><label for="lNombre">Nombre</label><input id="lNombre" required autocomplete="name" maxlength="80"></div>
+        <div class="two">
+          <div class="field"><label for="lTel">WhatsApp</label><input id="lTel" required inputmode="tel" autocomplete="tel" placeholder="300 000 0000" maxlength="20"></div>
+          <div class="field"><label for="lCiudad">Ciudad</label><input id="lCiudad" required placeholder="Medellín" maxlength="60"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="lTipo">¿Cómo vendes?</label>
+            <select id="lTipo"><option>Apenas voy a empezar</option><option>Tienda física</option><option>Redes sociales / catálogo</option><option>Otro</option></select></div>
+          <div class="field"><label for="lCant">Cantidad</label>
+            <select id="lCant"><option>10 a 30 prendas</option><option>30 a 60 prendas</option><option>60 a 100 prendas</option><option>Más de 100</option></select></div>
+        </div>
+        <div class="field"><label for="lMsg">¿Qué te interesa? (opcional)</label><textarea id="lMsg" rows="2" maxlength="400" placeholder="Ej: bodys, ropa interior, camisetas de hombre…"></textarea></div>
+        <button class="btn lime full" type="submit">Enviar por WhatsApp</button>
+      </form>
     </div>
   </section>
 </main>
 
-<footer id="contacto">
+<footer class="site-foot">
   <div class="wrap">
+    <div class="foot-big">Bara<em>Todos</em></div>
     <div class="cols">
-      <div>
-        <a class="logo" href="#inicio"><span class="sticker">20</span><b>Todo a 20</b></a>
-        <p style="margin-top:12px">Toda la ropa a $20.000 en Medellín. Ventas al detal y al por mayor.</p>
-      </div>
-      <div>
-        <h4>Contáctanos</h4>
-        <p><a id="waLink" href="#">WhatsApp: 324 765 1584</a><br>Medellín, Antioquia<br><span id="igLine"></span></p>
-      </div>
-      <div>
-        <h4>Domicilios</h4>
-        <p>Gratis en Medellín, Bello, Itagüí, Envigado, Sabaneta, La Estrella, Caldas, Copacabana, Girardota y Barbosa.</p>
-      </div>
+      <div><h4>Contacto</h4><p><a id="waLink" href="#" target="_blank" rel="noopener">WhatsApp 324 765 1584</a><br>Medellín, Antioquia<br><span id="igLine"></span></p></div>
+      <div><h4>Domicilios gratis</h4><p>Medellín, Bello, Itagüí, Envigado, Sabaneta, La Estrella, Caldas, Copacabana, Girardota y Barbosa.</p></div>
+      <div><h4>Líneas</h4><p>BaraTodos · todo a $20.000<br>Premium · muy pronto</p></div>
     </div>
-    <p class="small">© <span id="year"></span> Todo a 20 · <a href="admin.html" style="color:inherit">Administrador</a></p>
+    <p class="small">© <span id="year"></span> BaraTodos · <a href="admin.html">Administrador</a></p>
   </div>
 </footer>
 
@@ -154,15 +195,21 @@
 
 <!-- Carrito -->
 <div class="overlay" id="overlay"></div>
-<aside class="drawer" id="drawer" aria-label="Carrito de compras">
-  <header><h3>Tu pedido</h3><button class="x" id="closeCart" aria-label="Cerrar">✕</button></header>
+<aside class="drawer" id="drawer" aria-label="Carrito" aria-hidden="true">
+  <header><h3>Tu carrito</h3><button class="x" id="closeCart" aria-label="Cerrar">✕</button></header>
   <div class="body" id="cartBody"></div>
   <div class="foot" id="cartFoot"></div>
 </aside>
 
-<!-- Detalle -->
-<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
-<div class="toast" id="toast"></div>
+<!-- Detalle de prenda -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Detalle de la prenda"><div class="box" id="modalBox"></div></div>
+
+<!-- Cupón -->
+<div class="modal" id="cmodal" role="dialog" aria-modal="true" aria-label="Cupón de descuento">
+  <div class="box coupon-box" id="cbox"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>

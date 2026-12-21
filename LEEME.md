@@ -1,6 +1,6 @@
-# Todo a 20 — Página web
+# BaraTodos — Página web (antes "Todo a 20")
 
-Tienda online de **Todo a 20**: catálogo, sección "Lo nuevo", carrito que envía el pedido por WhatsApp, formulario para mayoristas y panel de administrador.
+Tienda online de **BaraTodos** (todo a $20.000): diseño oscuro tipo cine, catálogo por género (Mujer, Hombre, Unisex) y categoría, "Lo nuevo", carrito con cupón de descuento que envía el pedido armado por WhatsApp, cupón de bienvenida del 20% que guarda nombre y WhatsApp del cliente, formulario para mayoristas y panel de administrador (prendas, fotos con quitado de fondo por IA, cupones, clientes, mayoristas y accesos).
 
 ## Qué hay en esta carpeta
 
@@ -9,7 +9,8 @@ Tienda online de **Todo a 20**: catálogo, sección "Lo nuevo", carrito que env�
 | `index.html` | La tienda (lo que ven los clientes) |
 | `admin.html` | Panel de administrador (login, agregar/editar prendas, contactos mayoristas, líneas) |
 | `js/config.js` | **Lo único que tienes que editar**: claves de Supabase, WhatsApp, mínimo mayorista |
-| `img/catalogo/` | Las 89 fotos ya limpias con fondo blanco |
+| `img/bt/` | Fotos de las prendas recortadas con IA (fondo transparente, 800×1000) |
+| `css/bt.css`, `js/app.js` | Estilos y lógica de la tienda BaraTodos |
 | `data/productos.json` | Catálogo inicial (se usa en modo demo) |
 | `supabase/01_esquema.sql` | Crea las tablas, la seguridad y el espacio de fotos |
 | `supabase/02_catalogo_inicial.sql` | Carga las 89 prendas iniciales |

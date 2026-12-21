@@ -2,16 +2,19 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>if(location.protocol==="http:"&&location.hostname!=="localhost")location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
+<script>if(location.protocol==="http:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Administrador · Todo a 20</title>
+<title>Administrador · BaraTodos</title>
+<link rel="icon" href="img/bt/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 <style>
   body{background:#efefef}
+  .logo .sticker{background:#d7ff3a;color:#000;border-color:#000;transform:none;border-radius:12px}
+  .bar .logo .sticker{border-color:#d7ff3a}
   .login{min-height:100vh;display:grid;place-items:center;padding:20px}
   .login form{background:#fff;border-radius:24px;padding:34px;width:min(400px,100%);display:grid;gap:14px;box-shadow:var(--shadow)}
   .login h1{font-family:var(--display);text-transform:uppercase;margin:6px 0 0;font-size:26px}
@@ -33,7 +36,7 @@
   .stat b{display:block;font-size:22px;font-family:var(--display)}
   .alist{display:grid;gap:8px}
   .arow{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:16px}
-  .arow img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line)}
+  .arow img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#ecebe7;border:1px solid var(--line)}
   .arow.off{opacity:.5}
   .arow .meta{font-size:12.5px;color:var(--muted)}
   .arow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -45,7 +48,9 @@
   .editor.on{display:grid}
   .editor form{background:#fff;border-radius:24px;width:min(820px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:320px 1fr;gap:22px;padding:24px}
   .drop{border:2px dashed var(--line);border-radius:18px;aspect-ratio:1;display:grid;place-items:center;text-align:center;color:var(--muted);cursor:pointer;overflow:hidden;background:#fafafa;position:relative}
-  .drop img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .drop{aspect-ratio:4/5 !important}
+  .drop img{width:100%;height:100%;object-fit:contain;background:radial-gradient(90% 70% at 50% 35%,#f6f5f1,#e9e8e4 55%,#d6d5d0)}
+  .drop.busy::after{content:"Quitando fondo…";position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.75);font-weight:800;color:#111}
   .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
   .chk{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600}
   .formcol{display:grid;gap:12px;align-content:start}
@@ -61,7 +66,7 @@
 
 <section class="login" id="loginView" hidden>
   <form id="loginForm">
-    <a class="logo" href="index.html"><span class="sticker">20</span><b>Todo a 20</b></a>
+    <a class="logo" href="index.html"><span class="sticker">B</span><b>BaraTodos</b></a>
     <h1>Administrador</h1>
     <p style="margin:0;color:var(--muted);font-size:14px">Escribe tu Gmail autorizado y te llega un enlace para entrar (sin contraseña).</p>
     <button type="button" class="btn" id="googleBtn" style="justify-content:center;gap:10px">
@@ -78,13 +83,14 @@
 
 <section id="appView" hidden>
   <div class="bar"><div class="wrap">
-    <a class="logo" href="index.html" target="_blank"><span class="sticker">20</span><b>Admin</b></a>
+    <a class="logo" href="index.html" target="_blank"><span class="sticker">B</span><b>BaraTodos · Admin</b></a>
     <span class="who" id="who"></span>
     <button id="logout">Salir</button>
   </div></div>
   <div class="wrap" style="padding-bottom:60px">
     <div class="tabs">
       <button class="on" data-tab="prendas">👕 Prendas</button>
+      <button data-tab="cupones">🎟️ Cupones</button>
       <button data-tab="mayoristas">📦 Mayoristas</button>
       <button data-tab="lineas">🏷️ Líneas y precios</button>
       <button data-tab="accesos">🔐 Accesos</button>
@@ -106,6 +112,21 @@
       <div style="overflow:auto"><table class="leads"><thead><tr><th>Fecha</th><th>Nombre</th><th>WhatsApp</th><th>Ciudad</th><th>Cómo vende</th><th>Cantidad</th><th>Mensaje</th><th></th></tr></thead><tbody id="leads"></tbody></table></div>
     </div>
 
+    <div class="panel" data-panel="cupones" hidden>
+      <h2 style="font-family:var(--display);text-transform:uppercase;margin:0 0 6px">Cupones de descuento</h2>
+      <p style="color:var(--muted);margin:0 0 16px">El cupón <b id="cupBienv"></b> es el que se entrega en "Recibe tu cupón del 20%". Puedes cambiar su porcentaje, apagarlo o crear otros (ej. para una temporada).</p>
+      <div class="alist" id="clist"></div>
+      <form id="cuponForm" class="two" style="margin-top:18px;align-items:end;grid-template-columns:1fr 120px 1fr auto">
+        <div class="field"><label for="cuCod">Código</label><input id="cuCod" placeholder="Ej: NAVIDAD15" required maxlength="20" style="text-transform:uppercase"></div>
+        <div class="field"><label for="cuPct">% descuento</label><input id="cuPct" type="number" min="1" max="90" value="15" required></div>
+        <div class="field"><label for="cuDesc">Nota (opcional)</label><input id="cuDesc" placeholder="Ej: temporada diciembre"></div>
+        <button class="btn">Crear cupón</button>
+      </form>
+      <h2 style="font-family:var(--display);text-transform:uppercase;margin:34px 0 6px">Personas que pidieron su cupón</h2>
+      <p style="color:var(--muted);margin:0 0 16px">Tu lista de clientes para enviar promociones por WhatsApp. <button class="tg" id="csvBtn" type="button">Descargar lista (Excel/CSV)</button></p>
+      <div style="overflow:auto"><table class="leads"><thead><tr><th>Fecha</th><th>Nombre</th><th>WhatsApp</th><th>Cupón</th><th></th></tr></thead><tbody id="cleads"></tbody></table></div>
+    </div>
+
     <div class="panel" data-panel="accesos" hidden>
       <h2 style="font-family:var(--display);text-transform:uppercase;margin:0 0 6px">Correos con acceso</h2>
       <p style="color:var(--muted);margin:0 0 16px">Solo estos correos pueden pedir el enlace de entrada y hacer cambios. La base de datos lo verifica en cada acción, aunque alguien conozca la dirección del panel. La sesión se cierra sola tras 30 minutos sin uso.</p>
@@ -118,7 +139,7 @@
 
     <div class="panel" data-panel="lineas" hidden>
       <h2 style="font-family:var(--display);text-transform:uppercase;margin:0 0 6px">Líneas de producto</h2>
-      <p style="color:var(--muted);margin:0 0 16px">Hoy todo es "Todo a 20". Cuando quieras vender otra línea (ej. Premium 1.1 alto gramaje) actívala aquí con su precio; en la tienda aparecerá como pestaña.</p>
+      <p style="color:var(--muted);margin:0 0 16px">La tienda muestra la línea BaraTodos (todo a $20.000). La línea Premium queda lista para cuando la lancemos con su propia interfaz.</p>
       <div class="alist" id="llist"></div>
       <form id="lineaForm" class="two" style="margin-top:18px;align-items:end;grid-template-columns:1fr 160px auto">
         <div class="field"><label for="lnNombre">Nueva línea</label><input id="lnNombre" placeholder="Ej: Premium 1.1" required></div>
@@ -133,12 +154,13 @@
   <form id="pform">
     <div>
       <label class="drop" id="drop"><span id="dropTxt">📷<br><b>Toca para subir foto</b><br><small>o arrástrala aquí</small></span><img id="prev" hidden alt=""><input type="file" id="file" accept="image/*"></label>
-      <label class="chk" style="margin-top:10px"><input type="checkbox" id="mejorar" checked> Mejorar foto (fondo blanco y cuadrada)</label>
-      <p style="font-size:12px;color:var(--muted);margin:6px 0 0">Tip: toma la foto sobre una superficie clara y con buena luz.</p>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="quitarFondo" checked> Quitar el fondo con IA (estilo estudio)</label>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="mejorar" checked> Si la IA falla: aclarar fondo a blanco</label>
+      <p id="iaMsg" style="font-size:12px;color:var(--muted);margin:6px 0 0">Tip: toma la foto con la prenda extendida sobre una superficie clara y con buena luz. La primera vez la IA tarda unos segundos en cargar.</p>
     </div>
     <div class="formcol">
       <h2 id="ftitle">Nueva prenda</h2>
-      <div class="field"><label for="fNombre">Nota interna (no se muestra)</label><input id="fNombre" placeholder="Ej: body animal print"></div>
+      <div class="field"><label for="fNombre">Nombre de la prenda (se muestra en la tienda)</label><input id="fNombre" placeholder="Ej: Body animal print" maxlength="70"></div>
       <div class="two">
         <div class="field"><label for="fCat">Categoría</label><input id="fCat" list="cats" required placeholder="Ej: Bodys"><datalist id="cats"></datalist></div>
         <div class="field"><label for="fLinea">Línea</label><select id="fLinea"></select></div>

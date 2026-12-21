@@ -1,4 +1,4 @@
-// ===== CONFIGURACIÓN DE TODO A 20 =====
+// ===== CONFIGURACIÓN DE BARATODOS =====
 // Cambia aquí los datos del negocio. No hace falta tocar nada más.
 window.TODOA20 = {
   // Supabase: copia estos dos valores desde Supabase > Project Settings > API.
@@ -16,7 +16,11 @@ window.TODOA20 = {
   // Desde cuántas prendas se considera compra al por mayor
   MINIMO_MAYORISTA: 10,
 
-  NOMBRE: "Todo a 20",
+  NOMBRE: "BaraTodos",
+  // Línea que se muestra en esta tienda (slug de la tabla "lineas")
+  LINEA: "todo-a-20",
+  // Cupón que se entrega en "Recibe tu cupón" (debe existir y estar activo en Administrador > Cupones)
+  CUPON_BIENVENIDA: "BARA20",
   CIUDAD: "Medellín",
   INSTAGRAM: "", // ej: "todoa20med"
 };
